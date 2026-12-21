@@ -8,10 +8,18 @@ const idCategoria = new URLSearchParams(window.location.search).get("categoria")
 // Ids de los campos que no pueden quedar vacíos
 const camposObligatorios = ["site-nombre", "site-usuario", "site-password"];
 
+// Caracteres para generar contraseñas seguras
+const LONGITUD_PASSWORD = 8;
+const MINUSCULAS = "abcdefghijklmnopqrstuvwxyz";
+const MAYUSCULAS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const NUMEROS = "0123456789";
+const SIMBOLOS = "!@#$%&*?-_+=";
+
 window.onload = () => {
   document.getElementById("enlace-volver").href = `index.html?categoria=${idCategoria}`;
   document.getElementById("form-site").addEventListener("submit", guardarSite);
   document.getElementById("boton-ver-password").addEventListener("click", alternarPassword);
+  document.getElementById("boton-generar").addEventListener("click", ponerPasswordGenerada);
 
   // Validación al salir de cada campo (blur) y limpieza del error al escribir
   camposObligatorios.forEach((id) => {
@@ -91,4 +99,49 @@ function mostrarErrorGeneral(mensaje) {
   const caja = document.getElementById("error-general");
   caja.textContent = mensaje;
   caja.classList.remove("d-none");
+}
+
+// ---------- Generador de contraseñas ----------
+
+// Número aleatorio entre 0 y max - 1. Usa crypto, más seguro que Math.random
+function numeroAleatorio(max) {
+  const aleatorio = crypto.getRandomValues(new Uint32Array(1))[0];
+  return aleatorio % max;
+}
+
+function caracterAleatorio(texto) {
+  return texto[numeroAleatorio(texto.length)];
+}
+
+function generarPassword() {
+  // Uno de cada tipo, para que nunca salga solo alfanumérica
+  const caracteres = [
+    caracterAleatorio(MINUSCULAS),
+    caracterAleatorio(MAYUSCULAS),
+    caracterAleatorio(NUMEROS),
+    caracterAleatorio(SIMBOLOS)
+  ];
+
+  // El resto, de cualquier tipo, hasta llegar a la longitud
+  const todos = MINUSCULAS + MAYUSCULAS + NUMEROS + SIMBOLOS;
+  while (caracteres.length < LONGITUD_PASSWORD) {
+    caracteres.push(caracterAleatorio(todos));
+  }
+
+  // Mezclamos (algoritmo Fisher-Yates) para que el símbolo no vaya siempre en la 4ª posición
+  for (let i = caracteres.length - 1; i > 0; i--) {
+    const j = numeroAleatorio(i + 1);
+    [caracteres[i], caracteres[j]] = [caracteres[j], caracteres[i]];
+  }
+
+  return caracteres.join("");
+}
+
+function ponerPasswordGenerada() {
+  const input = document.getElementById("site-password");
+  input.value = generarPassword();
+  input.classList.remove("is-invalid");
+  // La mostramos para que el usuario vea cuál se ha generado
+  input.type = "text";
+  document.getElementById("boton-ver-password").textContent = "Ocultar";
 }
