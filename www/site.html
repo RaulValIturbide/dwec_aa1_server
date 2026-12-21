@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nuevo site · Gestor de contraseñas</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+  <nav class="navbar navbar-dark bg-dark mb-4">
+    <div class="container">
+      <span class="navbar-brand">Gestor de contraseñas</span>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-8 col-lg-6">
+        <a id="enlace-volver" href="index.html" class="btn btn-link px-0 mb-2">&larr; Volver</a>
+        <h2 class="h4 mb-3" id="titulo-categoria">Nuevo site</h2>
+
+        <div id="error-general" class="alert alert-danger d-none"></div>
+
+        <form id="form-site" class="card card-body" novalidate>
+          <div class="mb-3">
+            <label for="site-nombre" class="form-label">Nombre *</label>
+            <input type="text" id="site-nombre" class="form-control">
+            <div class="invalid-feedback">El nombre es obligatorio</div>
+          </div>
+
+          <div class="mb-3">
+            <label for="site-url" class="form-label">URL</label>
+            <input type="url" id="site-url" class="form-control" placeholder="https://...">
+          </div>
+
+          <div class="mb-3">
+            <label for="site-usuario" class="form-label">Usuario *</label>
+            <input type="text" id="site-usuario" class="form-control">
+            <div class="invalid-feedback">El usuario es obligatorio</div>
+          </div>
+
+          <div class="mb-3">
+            <label for="site-password" class="form-label">Contraseña *</label>
+            <div class="input-group has-validation">
+              <input type="password" id="site-password" class="form-control">
+              <button type="button" id="boton-ver-password" class="btn btn-outline-secondary">Ver</button>
+              <button type="button" id="boton-generar" class="btn btn-outline-primary">Generar</button>
+              <div class="invalid-feedback">La contraseña es obligatoria</div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="site-descripcion" class="form-label">Descripción</label>
+            <textarea id="site-descripcion" class="form-control" rows="3"></textarea>
+          </div>
+
+          <button type="submit" id="boton-guardar" class="btn btn-primary">Guardar</button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="js/site.js"></script>
+</body>
+</html>
