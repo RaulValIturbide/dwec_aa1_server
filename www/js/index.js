@@ -112,7 +112,7 @@ function seleccionarCategoria(categoria) {
   idCategoriaSeleccionada = categoria.id;
   pintarCategorias();
   document.getElementById("titulo-sites").textContent = categoria.name;
-  // En el siguiente paso aquí se cargarán los sites de la categoría
+  cargarSites(categoria.id);
 }
 
 function mostrarErrorCategoria(mensaje) {
@@ -122,4 +122,98 @@ function mostrarErrorCategoria(mensaje) {
 
 function limpiarErrorCategoria() {
   document.getElementById("nombre-categoria").classList.remove("is-invalid");
+}
+
+// ---------- Sites ----------
+
+async function cargarSites(idCategoria) {
+  const zona = document.getElementById("zona-sites");
+  zona.innerHTML = '<p class="text-muted">Cargando sites...</p>';
+
+  try {
+    const categoria = await api.getCategoria(idCategoria);
+    pintarSites(categoria.sites);
+  } catch (e) {
+    zona.innerHTML = '<p class="text-danger">No se pudieron cargar los sites</p>';
+  }
+}
+
+function pintarSites(sites) {
+  const zona = document.getElementById("zona-sites");
+  zona.innerHTML = "";
+
+  if (sites.length === 0) {
+    zona.innerHTML = '<p class="text-muted">Esta categoría no tiene sites</p>';
+    return;
+  }
+
+  const tabla = document.createElement("table");
+  tabla.className = "table table-striped align-middle bg-white";
+  tabla.innerHTML = `
+    <thead>
+      <tr><th>Nombre</th><th>Usuario</th><th>Contraseña</th><th></th></tr>
+    </thead>`;
+
+  const cuerpo = document.createElement("tbody");
+  sites.forEach((site) => {
+    cuerpo.appendChild(crearFilaSite(site));
+  });
+
+  tabla.appendChild(cuerpo);
+  zona.appendChild(tabla);
+}
+
+function crearFilaSite(site) {
+  const fila = document.createElement("tr");
+
+  const celdaNombre = document.createElement("td");
+  celdaNombre.textContent = site.name;
+
+  const celdaUsuario = document.createElement("td");
+  celdaUsuario.textContent = site.user;
+
+  // La contraseña se muestra oculta y un botón permite verla
+  const celdaPassword = document.createElement("td");
+  const textoPassword = document.createElement("span");
+  textoPassword.className = "font-monospace me-2";
+  textoPassword.textContent = "********";
+
+  const botonVer = document.createElement("button");
+  botonVer.className = "btn btn-sm btn-outline-secondary";
+  botonVer.textContent = "Ver";
+  botonVer.addEventListener("click", () => {
+    const oculta = botonVer.textContent === "Ver";
+    textoPassword.textContent = oculta ? site.password : "********";
+    botonVer.textContent = oculta ? "Ocultar" : "Ver";
+  });
+  celdaPassword.append(textoPassword, botonVer);
+
+  const celdaAcciones = document.createElement("td");
+  celdaAcciones.className = "text-end";
+  const botonBorrar = document.createElement("button");
+  botonBorrar.className = "btn btn-sm btn-danger";
+  botonBorrar.textContent = "Borrar";
+  botonBorrar.addEventListener("click", () => borrarSite(site, fila));
+  celdaAcciones.appendChild(botonBorrar);
+
+  fila.append(celdaNombre, celdaUsuario, celdaPassword, celdaAcciones);
+  return fila;
+}
+
+async function borrarSite(site, fila) {
+  const confirmado = confirm(`¿Seguro que quieres borrar el site "${site.name}"?`);
+  if (!confirmado) {
+    return;
+  }
+
+  try {
+    await api.borrarSite(site.id);
+    fila.remove();
+    // Si era el último site, mostramos el mensaje de categoría vacía
+    if (document.querySelectorAll("#zona-sites tbody tr").length === 0) {
+      pintarSites([]);
+    }
+  } catch (e) {
+    alert("No se pudo borrar el site");
+  }
 }
