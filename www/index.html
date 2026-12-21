@@ -17,6 +17,13 @@
     <div class="row g-4">
       <section class="col-md-4">
         <h2 class="h5">Categorías</h2>
+        <form id="form-categoria" class="mb-3" novalidate>
+          <div class="input-group has-validation">
+            <input type="text" id="nombre-categoria" class="form-control" placeholder="Nueva categoría">
+            <button type="submit" class="btn btn-primary">Añadir</button>
+            <div id="error-categoria" class="invalid-feedback"></div>
+          </div>
+        </form>
         <ul id="lista-categorias" class="list-group mb-3"></ul>
       </section>
       <section class="col-md-8">
