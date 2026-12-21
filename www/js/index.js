@@ -6,11 +6,21 @@ const api = new Api();
 let categorias = [];
 let idCategoriaSeleccionada = null;
 
-window.onload = () => {
+window.onload = async () => {
   document.getElementById("form-categoria").addEventListener("submit", anadirCategoria);
   document.getElementById("nombre-categoria").addEventListener("input", limpiarErrorCategoria);
-  cargarCategorias();
+  await cargarCategorias();
+  seleccionarCategoriaDeLaUrl();
 };
+
+// Al volver de site.html llega index.html?categoria=5: la dejamos seleccionada
+function seleccionarCategoriaDeLaUrl() {
+  const id = Number(new URLSearchParams(window.location.search).get("categoria"));
+  const categoria = categorias.find((c) => c.id === id);
+  if (categoria) {
+    seleccionarCategoria(categoria);
+  }
+}
 
 // ---------- Categorías ----------
 
@@ -142,8 +152,18 @@ function pintarSites(sites) {
   const zona = document.getElementById("zona-sites");
   zona.innerHTML = "";
 
+  // Botón que lleva a la página de añadir site, con la categoría en la URL
+  const botonNuevo = document.createElement("a");
+  botonNuevo.className = "btn btn-success mb-3";
+  botonNuevo.href = `site.html?categoria=${idCategoriaSeleccionada}`;
+  botonNuevo.textContent = "+ Añadir site";
+  zona.appendChild(botonNuevo);
+
   if (sites.length === 0) {
-    zona.innerHTML = '<p class="text-muted">Esta categoría no tiene sites</p>';
+    const aviso = document.createElement("p");
+    aviso.className = "text-muted";
+    aviso.textContent = "Esta categoría no tiene sites";
+    zona.appendChild(aviso);
     return;
   }
 
